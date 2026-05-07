@@ -76,6 +76,7 @@ export default defineConfig(async () => {
       entry: nodeEntries,
       platform: 'node',
       target: NODE_TARGET,
+      external: [...(commonConfig.external as string[]), 'vite'],
     });
   }
 
