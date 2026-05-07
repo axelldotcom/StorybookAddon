@@ -54,6 +54,7 @@
     "@storybook/addon-docs": "next",
     "@storybook/icons": "^2.0.0",
     "@storybook/react-vite": "next",
+    "@testing-library/jest-dom": "^6.9.1",
     "@types/jsdom": "^28.0.1",
     "@types/node": "^20",
     "@types/react": "^18.2.65",
