@@ -15,10 +15,9 @@ const RESOLVED_ID = `\0${VIRTUAL_ID}`;
 
 interface PresetOptions {
   tailwindCssPath?: string;
-  configDir?: string;
 }
 
-function findTailwindCssFile(projectRoot: string, cssPath?: string): string | null {
+export function findTailwindCssFile(projectRoot: string, cssPath?: string): string | null {
   if (cssPath) {
     return join(projectRoot, cssPath);
   }
