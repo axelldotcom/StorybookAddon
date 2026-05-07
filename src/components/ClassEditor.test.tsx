@@ -129,4 +129,45 @@ describe('ClassEditor', () => {
     // Spacing has 0 active classes — badge shows 0
     expect(screen.getByTestId('badge-spacing')).toHaveTextContent('0');
   });
+
+  it('renders flat chip list when theme is null', () => {
+    render(
+      <ClassEditor
+        classes="text-primary p-4 flex"
+        theme={null}
+        onChange={vi.fn()}
+      />
+    );
+    // No group headers
+    expect(screen.queryByTestId('header-colors')).not.toBeInTheDocument();
+    // All chips visible as flat list
+    expect(screen.getByText('text-primary')).toBeInTheDocument();
+    expect(screen.getByText('p-4')).toBeInTheDocument();
+    expect(screen.getByText('flex')).toBeInTheDocument();
+  });
+
+  it('restores collapse state from localStorage on remount', async () => {
+    const { unmount } = render(
+      <ClassEditor
+        classes="text-primary"
+        theme={theme}
+        onChange={vi.fn()}
+      />
+    );
+    // Collapse the Colors group
+    await userEvent.click(screen.getByTestId('header-colors'));
+    // Verify collapsed (body gone)
+    expect(screen.queryByTestId('group-colors')).not.toBeInTheDocument();
+    // Unmount and remount
+    unmount();
+    render(
+      <ClassEditor
+        classes="text-primary"
+        theme={theme}
+        onChange={vi.fn()}
+      />
+    );
+    // Colors group should still be collapsed (localStorage restored)
+    expect(screen.queryByTestId('group-colors')).not.toBeInTheDocument();
+  });
 });
