@@ -171,6 +171,7 @@ export const ClassEditor: React.FC<ClassEditorProps> = ({ classes, theme, onChan
                       isColorGroup={isColorGroup}
                       onConfirm={newChip => replaceChip(chip, newChip)}
                       onCancel={() => setEditingChip(null)}
+                      allowFreeText={group === 'other'}
                     />
                   ) : (
                     <span
@@ -209,6 +210,7 @@ export const ClassEditor: React.FC<ClassEditorProps> = ({ classes, theme, onChan
                     isColorGroup={isColorGroup}
                     onConfirm={addChip}
                     onCancel={() => setAddingTo(null)}
+                    allowFreeText={group === 'other'}
                   />
                 ) : (
                   <button

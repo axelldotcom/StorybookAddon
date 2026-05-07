@@ -11,6 +11,7 @@ export type TailwindTheme = {
   sizing:     ResolvedClass[];
   layout:     ResolvedClass[];
   effects:    ResolvedClass[];
+  other?:     ResolvedClass[];
 };
 
 export type ThemeCategory = keyof TailwindTheme;

@@ -8,6 +8,7 @@ interface ComboboxProps {
   onConfirm: (className: string) => void;
   onCancel: () => void;
   autoFocus?: boolean;
+  allowFreeText?: boolean;
 }
 
 function isDirectColor(value: string): boolean {
@@ -21,6 +22,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
   onConfirm,
   onCancel,
   autoFocus = true,
+  allowFreeText = false,
 }) => {
   const [input, setInput] = useState(value);
   const [highlighted, setHighlighted] = useState(0);
@@ -53,7 +55,11 @@ export const Combobox: React.FC<ComboboxProps> = ({
     } else if (e.key === 'Enter') {
       e.preventDefault();
       const target = filtered[highlighted];
-      confirm(target ? target.className : input);
+      if (target) {
+        confirm(target.className);
+      } else if (allowFreeText && input.trim()) {
+        confirm(input);
+      }
     } else if (e.key === 'Escape') {
       e.preventDefault();
       onCancel();
