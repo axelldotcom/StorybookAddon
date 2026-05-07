@@ -62,6 +62,21 @@ describe('classifyThemeVars', () => {
     expect(theme.typography).toContainEqual({ className: 'font-sans', value: 'Inter, sans-serif' });
   });
 
+  it('keeps --font-family-* and --font-weight-* independent', () => {
+    const theme = classifyThemeVars({
+      '--font-family-sans': 'Inter, sans-serif',
+      '--font-weight-bold': '700',
+    });
+    const classNames = theme.typography.map(c => c.className);
+    expect(classNames).toContain('font-sans');
+    expect(classNames).toContain('font-bold');
+    // font-sans entry has font-family value, not font-weight value
+    const sansCls = theme.typography.find(c => c.className === 'font-sans');
+    expect(sansCls?.value).toBe('Inter, sans-serif');
+    const boldCls = theme.typography.find(c => c.className === 'font-bold');
+    expect(boldCls?.value).toBe('700');
+  });
+
   it('maps --leading-* to Typography as leading-*', () => {
     const theme = classifyThemeVars({ '--leading-tight': '1.25' });
     expect(theme.typography).toContainEqual({ className: 'leading-tight', value: '1.25' });
