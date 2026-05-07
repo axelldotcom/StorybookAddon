@@ -62,6 +62,10 @@ export default defineConfig(async () => {
       platform: 'browser',
       target: 'esnext', // we can use esnext for preview entries since the builders will bundle the addon's preview entries again anyway
       dts: true,
+      external: [
+        ...(commonConfig.external as string[]),
+        'virtual:tailwind-inspector-theme',
+      ],
     });
   }
 
