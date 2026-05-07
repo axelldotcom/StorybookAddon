@@ -1,5 +1,5 @@
 import React from 'react';
-import { TreeNode } from '../withDomTree';
+import type { TreeNode } from '../withDomTree';
 
 interface ElementTreeProps {
   nodes: TreeNode[];

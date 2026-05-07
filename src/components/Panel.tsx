@@ -1,8 +1,9 @@
 import React from 'react';
 import { useAddonState, useChannel } from 'storybook/manager-api';
 import { ADDON_ID, EVENTS } from '../constants';
-import { TreeNode } from '../withDomTree';
+import type { TreeNode } from '../withDomTree';
 import { ElementTree } from './ElementTree';
+import { ClassEditor } from './ClassEditor';
 
 export const Panel = () => {
   const [tree, setTree] = useAddonState<TreeNode | null>(`${ADDON_ID}/tree`, null);
@@ -11,13 +12,14 @@ export const Panel = () => {
   const [originalClasses, setOriginalClasses] = useAddonState<string>(`${ADDON_ID}/original`, '');
   const [editedClasses, setEditedClasses] = useAddonState<string>(`${ADDON_ID}/edited`, '');
 
-  useChannel({
+  const emit = useChannel({
     [EVENTS.DOM_TREE]: ({ tree: newTree }: { tree: TreeNode }) => {
       setTree(newTree);
       setSelectedId(null);
       setSelectedTag('');
       setOriginalClasses('');
       setEditedClasses('');
+      emit(EVENTS.CLEAR_OVERRIDES);
     },
   });
 
@@ -26,7 +28,15 @@ export const Panel = () => {
     setSelectedTag(node.tag);
     setOriginalClasses(node.classes);
     setEditedClasses(node.classes);
-    console.log('[TW Inspector] Selected:', node.id, node.tag);
+  };
+
+  const handleClassChange = (newClasses: string) => {
+    setEditedClasses(newClasses);
+    if (!selectedId) return;
+    emit(EVENTS.UPDATE_CLASSES, {
+      id: selectedId,
+      classes: newClasses.trim().split(/\s+/).filter(Boolean),
+    });
   };
 
   if (!tree) {
@@ -42,15 +52,15 @@ export const Panel = () => {
       <div style={{ flex: 1, overflowY: 'auto', borderRight: '1px solid #eee' }}>
         <ElementTree nodes={[tree]} selectedId={selectedId} onSelect={selectNode} />
       </div>
-      <div style={{ flex: 1, padding: 16 }}>
+      <div style={{ flex: 1, padding: 16, overflowY: 'auto' }}>
         {selectedId ? (
-          <div>
+          <>
             <strong style={{ fontFamily: 'monospace', fontSize: 13 }}>{`<${selectedTag}>`}</strong>
-            <p style={{ fontSize: 11, color: '#888', marginTop: 8 }}>ID: {selectedId}</p>
-            <p style={{ fontSize: 12, color: '#333', marginTop: 4 }}>
-              Classes: {editedClasses || '(none)'}
-            </p>
-          </div>
+            <div style={{ marginTop: 12 }}>
+              <div style={{ fontSize: 11, color: '#666', marginBottom: 4 }}>Classes</div>
+              <ClassEditor classes={editedClasses} onChange={handleClassChange} />
+            </div>
+          </>
         ) : (
           <div style={{ color: '#666', fontSize: 12 }}>Select an element from the tree</div>
         )}
