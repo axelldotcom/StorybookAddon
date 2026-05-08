@@ -102,8 +102,8 @@ describe('parseSide', () => {
     expect(parseSide(['pt-4', 'pr-2', 'pb-4', 'pl-2'], 'pt-', 'p-')).toBe('pt-4');
   });
 
-  it('returns shorthand as fallback', () => {
-    expect(parseSide(['p-4', 'text-sm'], 'pt-', 'p-')).toBe('p-4');
+  it('derives explicit side from shorthand when no explicit present', () => {
+    expect(parseSide(['p-4', 'text-sm'], 'pt-', 'p-')).toBe('pt-4');
   });
 
   it('prefers explicit side over shorthand', () => {
@@ -112,5 +112,9 @@ describe('parseSide', () => {
 
   it('returns undefined when neither present', () => {
     expect(parseSide(['text-sm', 'font-bold'], 'pt-', 'p-')).toBeUndefined();
+  });
+
+  it('derives border-radius corner from shorthand', () => {
+    expect(parseSide(['rounded-md'], 'rounded-tl-', 'rounded-')).toBe('rounded-tl-md');
   });
 });

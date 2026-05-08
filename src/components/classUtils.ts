@@ -30,8 +30,19 @@ export function extractUnmapped(classStr: string, ownedPrefixes: string[]): stri
   return tokenize(classStr).filter(c => !matchesOwned(c, ownedPrefixes));
 }
 
-export function parseSide(classes: string[], sidePrefix: string, shorthandPrefix: string): string | undefined {
+// Returns the explicit side class, preferring pt-4 over p-4.
+// When only the shorthand is present, derives the side class: parseSide(['p-4'], 'pt-', 'p-') → 'pt-4'
+export function parseSide(
+  classes: string[],
+  sidePrefix: string,
+  shorthandPrefix: string,
+): string | undefined {
   const explicit = classes.find(c => c.startsWith(sidePrefix));
   if (explicit) return explicit;
-  return classes.find(c => c.startsWith(shorthandPrefix));
+  const shorthand = classes.find(c => c.startsWith(shorthandPrefix) && !c.startsWith(sidePrefix));
+  if (shorthand) {
+    const scale = shorthand.slice(shorthandPrefix.length);
+    return `${sidePrefix}${scale}`;
+  }
+  return undefined;
 }
