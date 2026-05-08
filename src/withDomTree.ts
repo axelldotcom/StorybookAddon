@@ -9,14 +9,13 @@ export interface TreeNode {
   children: TreeNode[];
 }
 
-function walkTree(node: Element): TreeNode {
-  const id = Math.random().toString(36).slice(2, 9);
-  node.setAttribute('data-tw-inspector-id', id);
+function walkTree(node: Element, path = '0'): TreeNode {
+  node.setAttribute('data-tw-inspector-id', path);
   const children = Array.from(node.children)
     .filter(el => !['SCRIPT', 'STYLE', 'SVG'].includes(el.tagName))
-    .map(walkTree);
+    .map((child, i) => walkTree(child, `${path}-${i}`));
   return {
-    id,
+    id: path,
     tag: node.tagName.toLowerCase(),
     classes: node.classList.value,
     children,
@@ -24,12 +23,12 @@ function walkTree(node: Element): TreeNode {
 }
 
 const classRegistry = new Map<string, string>();
+let currentStoryId = '';
+let listenersRegistered = false;
 
-let observerInitialized = false;
-
-function initObserver() {
-  if (observerInitialized) return;
-  observerInitialized = true;
+function registerListeners(channel: ReturnType<typeof addons.getChannel>) {
+  if (listenersRegistered) return;
+  listenersRegistered = true;
 
   const observer = new MutationObserver(() => {
     classRegistry.forEach((classes, id) => {
@@ -40,16 +39,21 @@ function initObserver() {
     });
   });
 
-  const root = document.getElementById('storybook-root');
-  if (root) {
-    observer.observe(root, { childList: true, subtree: true, attributes: true });
-  }
-}
+  channel.on(STORY_RENDERED, () => {
+    const root = document.getElementById('storybook-root');
+    if (!root) return;
+    const tree = walkTree(root);
+    classRegistry.forEach((classes, id) => {
+      const el = document.querySelector(`[data-tw-inspector-id="${id}"]`);
+      if (el) el.className = classes;
+    });
+    channel.emit(EVENTS.DOM_TREE, { tree, storyId: currentStoryId });
 
-export const withDomTree = (StoryFn: () => unknown, context: { id: string }) => {
-  const channel = addons.getChannel();
-
-  initObserver();
+    if (!observer['_connected']) {
+      observer.observe(root, { childList: true, subtree: true });
+      (observer as unknown as Record<string, boolean>)['_connected'] = true;
+    }
+  });
 
   channel.on(EVENTS.UPDATE_CLASSES, ({ id, classes }: { id: string; classes: string[] }) => {
     const joined = classes.join(' ');
@@ -61,13 +65,11 @@ export const withDomTree = (StoryFn: () => unknown, context: { id: string }) => 
   channel.on(EVENTS.CLEAR_OVERRIDES, () => {
     classRegistry.clear();
   });
+}
 
-  channel.on(STORY_RENDERED, () => {
-    const root = document.getElementById('storybook-root');
-    if (!root) return;
-    const tree = walkTree(root);
-    channel.emit(EVENTS.DOM_TREE, { tree, storyId: context.id });
-  });
-
+export const withDomTree = (StoryFn: () => unknown, context: { id: string }) => {
+  const channel = addons.getChannel();
+  currentStoryId = context.id;
+  registerListeners(channel);
   return StoryFn();
 };

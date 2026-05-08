@@ -4,7 +4,7 @@ import { ADDON_ID, EVENTS, PARAM_KEY } from '../constants.js';
 import type { TreeNode } from '../withDomTree.js';
 import type { TailwindTheme } from '../types.js';
 import { ElementTree } from './ElementTree.js';
-import { ClassEditor } from './ClassEditor.js';
+import { PropertyPanel } from './PropertyPanel.js';
 import { buildCopyContext } from '../buildCopyContext.js';
 
 export const Panel = () => {
@@ -143,7 +143,7 @@ export const Panel = () => {
         <div style={{ padding: '8px 12px', flex: 1 }}>
           {selectedId ? (
             <>
-              <ClassEditor
+              <PropertyPanel
                 classes={editedClasses}
                 theme={theme}
                 onChange={handleClassChange}
