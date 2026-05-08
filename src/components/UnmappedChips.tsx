@@ -31,7 +31,7 @@ export const UnmappedChips: React.FC<UnmappedChipsProps> = ({ chips, onRemove })
           >
             {chip}
             <button
-              data-testid={`unmapped-remove-${chip}`}
+              data-testid={`remove-unmapped-${chip}`}
               onClick={() => onRemove(chip)}
               style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#999', fontSize: 14, lineHeight: 1, padding: 0 }}
             >
