@@ -185,4 +185,9 @@ describe('classifyThemeVars', () => {
     expect(theme.spacing).toContainEqual({ className: 'p-128', value: '32rem' });
     expect(theme.spacing).toContainEqual({ className: 'p-4', value: '1rem' });
   });
+
+  it('falls back to calc() expression for non-rem non-px spacing base', () => {
+    const theme = classifyThemeVars({ '--spacing': '1em' });
+    expect(theme.spacing).toContainEqual({ className: 'p-4', value: 'calc(4 * 1em)' });
+  });
 });

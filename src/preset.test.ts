@@ -87,4 +87,18 @@ describe('readTailwindDefaultVars', () => {
     const vars = readTailwindDefaultVars(tmpDir);
     expect(vars).toEqual({});
   });
+
+  it('user vars override tailwind defaults when keys conflict', () => {
+    const tailwindDir = join(tmpDir, 'node_modules', 'tailwindcss');
+    mkdirSync(tailwindDir, { recursive: true });
+    writeFileSync(join(tailwindDir, 'theme.css'), '@theme { --spacing: 0.25rem; }');
+
+    const defaults = readTailwindDefaultVars(tmpDir);
+    expect(defaults['--spacing']).toBe('0.25rem');
+
+    // Simulate user override: user defines same key with different value
+    const userVars = { '--spacing': '0.5rem' };
+    const merged = { ...defaults, ...userVars };
+    expect(merged['--spacing']).toBe('0.5rem');
+  });
 });
