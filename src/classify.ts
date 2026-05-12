@@ -72,6 +72,8 @@ export function classifyThemeVars(vars: Record<string, string>): TailwindTheme {
       theme.typography.push({ className: `font-${prop.slice('--font-weight-'.length)}`, value });
     } else if (prop.startsWith('--font-family-')) {
       theme.typography.push({ className: `font-${prop.slice('--font-family-'.length)}`, value });
+    } else if (prop.startsWith('--font-')) {
+      theme.typography.push({ className: `font-${prop.slice('--font-'.length)}`, value });
     } else if (prop.startsWith('--leading-')) {
       theme.typography.push({ className: `leading-${prop.slice('--leading-'.length)}`, value });
     } else if (prop.startsWith('--tracking-')) {

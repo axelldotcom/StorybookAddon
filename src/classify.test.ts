@@ -131,6 +131,29 @@ describe('classifyThemeVars', () => {
     expect(theme.layout).toContainEqual({ className: 'absolute', value: '' });
   });
 
+  it('maps v4 --font-* to Typography as font-* (font family)', () => {
+    const theme = classifyThemeVars({ '--font-sans': 'ui-sans-serif, system-ui, sans-serif' });
+    expect(theme.typography).toContainEqual({
+      className: 'font-sans',
+      value: 'ui-sans-serif, system-ui, sans-serif',
+    });
+  });
+
+  it('--font-* catch-all does not shadow --font-weight-*', () => {
+    const theme = classifyThemeVars({
+      '--font-weight-bold': '700',
+      '--font-sans': 'ui-sans-serif, system-ui, sans-serif',
+    });
+    expect(theme.typography).toContainEqual({ className: 'font-bold', value: '700' });
+    expect(theme.typography).toContainEqual({
+      className: 'font-sans',
+      value: 'ui-sans-serif, system-ui, sans-serif',
+    });
+    // font-bold must not appear twice
+    const boldEntries = theme.typography.filter(c => c.className === 'font-bold');
+    expect(boldEntries).toHaveLength(1);
+  });
+
   it('ignores unrecognized CSS properties', () => {
     const theme = classifyThemeVars({ '--unknown-foo': 'bar' });
     const allClasses = [...theme.colors, ...theme.spacing, ...theme.border,
