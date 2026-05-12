@@ -78,6 +78,7 @@ describe('readTailwindDefaultVars', () => {
   });
 
   it('returns empty object when tailwindcss/theme.css is missing', () => {
+    mkdirSync(join(tmpDir, 'node_modules', 'tailwindcss'), { recursive: true });
     const vars = readTailwindDefaultVars(tmpDir);
     expect(vars).toEqual({});
   });

@@ -73,7 +73,7 @@ export const viteFinal = async (
       console.warn('[tailwind-inspector] Failed to classify Tailwind theme:', e);
     }
   } else {
-    console.warn('[tailwind-inspector] No Tailwind CSS file found. Class grouping disabled.');
+    console.warn('[tailwind-inspector] No user @theme CSS file found. Using Tailwind defaults only.');
   }
 
   const mergedVars = { ...tailwindDefaults, ...userVars };
