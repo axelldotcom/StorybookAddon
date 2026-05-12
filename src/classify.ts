@@ -76,6 +76,9 @@ export function classifyThemeVars(vars: Record<string, string>): TailwindTheme {
       theme.typography.push({ className: `leading-${prop.slice('--leading-'.length)}`, value });
     } else if (prop.startsWith('--tracking-')) {
       theme.typography.push({ className: `tracking-${prop.slice('--tracking-'.length)}`, value });
+    } else if (prop.startsWith('--text-')) {
+      const sizeValue = value.split('/')[0].trim();
+      theme.typography.push({ className: `text-${prop.slice('--text-'.length)}`, value: sizeValue });
     } else if (prop.startsWith('--radius-')) {
       theme.border.push({ className: `rounded-${prop.slice('--radius-'.length)}`, value });
     } else if (prop.startsWith('--border-width-')) {

@@ -87,6 +87,16 @@ describe('classifyThemeVars', () => {
     expect(theme.typography).toContainEqual({ className: 'tracking-wide', value: '0.025em' });
   });
 
+  it('maps v4 --text-* to Typography as text-*', () => {
+    const theme = classifyThemeVars({ '--text-sm': '0.875rem' });
+    expect(theme.typography).toContainEqual({ className: 'text-sm', value: '0.875rem' });
+  });
+
+  it('strips compound line-height from --text-* values', () => {
+    const theme = classifyThemeVars({ '--text-sm': '0.875rem / 1.25rem' });
+    expect(theme.typography).toContainEqual({ className: 'text-sm', value: '0.875rem' });
+  });
+
   it('maps --radius-* to Border as rounded-*', () => {
     const theme = classifyThemeVars({ '--radius-md': '0.375rem' });
     expect(theme.border).toContainEqual({ className: 'rounded-md', value: '0.375rem' });
