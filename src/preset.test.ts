@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdirSync, writeFileSync, rmSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
-import { findTailwindCssFile } from './preset.js';
+import { findTailwindCssFile, readTailwindDefaultVars } from './preset.js';
 
 describe('findTailwindCssFile', () => {
   let tmpDir: string;
@@ -49,5 +49,41 @@ describe('findTailwindCssFile', () => {
     writeFileSync(join(cssDir, 'global.css'), 'body { color: red; }');
     const result = findTailwindCssFile(tmpDir);
     expect(result).toBeNull();
+  });
+});
+
+describe('readTailwindDefaultVars', () => {
+  let tmpDir: string;
+
+  beforeEach(() => {
+    tmpDir = join(tmpdir(), `tw-inspector-defaults-test-${Date.now()}`);
+    mkdirSync(tmpDir, { recursive: true });
+  });
+
+  afterEach(() => {
+    rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  it('returns vars from tailwindcss/theme.css when present', () => {
+    const tailwindDir = join(tmpDir, 'node_modules', 'tailwindcss');
+    mkdirSync(tailwindDir, { recursive: true });
+    writeFileSync(
+      join(tailwindDir, 'theme.css'),
+      '@theme {\n  --text-sm: 0.875rem;\n  --font-sans: ui-sans-serif;\n  --spacing: 0.25rem;\n}',
+    );
+    const vars = readTailwindDefaultVars(tmpDir);
+    expect(vars['--text-sm']).toBe('0.875rem');
+    expect(vars['--font-sans']).toBe('ui-sans-serif');
+    expect(vars['--spacing']).toBe('0.25rem');
+  });
+
+  it('returns empty object when tailwindcss/theme.css is missing', () => {
+    const vars = readTailwindDefaultVars(tmpDir);
+    expect(vars).toEqual({});
+  });
+
+  it('returns empty object when node_modules/tailwindcss does not exist', () => {
+    const vars = readTailwindDefaultVars(tmpDir);
+    expect(vars).toEqual({});
   });
 });

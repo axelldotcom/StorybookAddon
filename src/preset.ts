@@ -45,6 +45,16 @@ export function findTailwindCssFile(projectRoot: string, cssPath?: string): stri
   return null;
 }
 
+export function readTailwindDefaultVars(projectRoot: string): Record<string, string> {
+  const themePath = join(projectRoot, 'node_modules', 'tailwindcss', 'theme.css');
+  try {
+    const css = readFileSync(themePath, 'utf8');
+    return extractThemeVars(css);
+  } catch {
+    return {};
+  }
+}
+
 export const viteFinal = async (
   config: InlineConfig,
   options: PresetOptions,
@@ -52,12 +62,13 @@ export const viteFinal = async (
   const projectRoot = (config.root as string | undefined) ?? process.cwd();
   const cssFile = findTailwindCssFile(projectRoot, options.tailwindCssPath);
 
-  let theme = null;
+  const tailwindDefaults = readTailwindDefaultVars(projectRoot);
+
+  let userVars: Record<string, string> = {};
   if (cssFile) {
     try {
       const css = readFileSync(cssFile, 'utf8');
-      const vars = extractThemeVars(css);
-      theme = classifyThemeVars(vars);
+      userVars = extractThemeVars(css);
     } catch (e) {
       console.warn('[tailwind-inspector] Failed to classify Tailwind theme:', e);
     }
@@ -65,6 +76,8 @@ export const viteFinal = async (
     console.warn('[tailwind-inspector] No Tailwind CSS file found. Class grouping disabled.');
   }
 
+  const mergedVars = { ...tailwindDefaults, ...userVars };
+  const theme = classifyThemeVars(mergedVars);
   const serialized = JSON.stringify(theme);
 
   return mergeConfig(config as object, {
