@@ -160,4 +160,29 @@ describe('classifyThemeVars', () => {
       ...theme.typography, ...theme.sizing, ...theme.effects];
     expect(allClasses.some(c => c.value === 'bar')).toBe(false);
   });
+
+  it('generates full spacing scale from --spacing base unit', () => {
+    const theme = classifyThemeVars({ '--spacing': '0.25rem' });
+    expect(theme.spacing).toContainEqual({ className: 'p-4', value: '1rem' });
+    expect(theme.spacing).toContainEqual({ className: 'pt-2', value: '0.5rem' });
+    expect(theme.spacing).toContainEqual({ className: 'gap-8', value: '2rem' });
+    expect(theme.spacing).toContainEqual({ className: 'mx-16', value: '4rem' });
+    expect(theme.sizing).toContainEqual({ className: 'w-4', value: '1rem' });
+    expect(theme.sizing).toContainEqual({ className: 'h-8', value: '2rem' });
+    expect(theme.sizing).toContainEqual({ className: 'size-2', value: '0.5rem' });
+  });
+
+  it('includes p-0 and p-px in spacing scale', () => {
+    const theme = classifyThemeVars({ '--spacing': '0.25rem' });
+    expect(theme.spacing).toContainEqual({ className: 'p-0', value: '0px' });
+    expect(theme.spacing).toContainEqual({ className: 'p-px', value: '1px' });
+    expect(theme.spacing).toContainEqual({ className: 'gap-0', value: '0px' });
+    expect(theme.spacing).toContainEqual({ className: 'gap-px', value: '1px' });
+  });
+
+  it('--spacing base does not prevent explicit --spacing-* vars from working', () => {
+    const theme = classifyThemeVars({ '--spacing': '0.25rem', '--spacing-128': '32rem' });
+    expect(theme.spacing).toContainEqual({ className: 'p-128', value: '32rem' });
+    expect(theme.spacing).toContainEqual({ className: 'p-4', value: '1rem' });
+  });
 });
